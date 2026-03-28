@@ -53,7 +53,7 @@ class Content {
             let searchkey = req.query.searchkey; // 搜索关键字
             let model = req.query.model; // 查询模式 full/normal/simple
             let state = req.query.state;
-           
+
             // 条件配置
             let queryObj = {}, sortObj = { date: -1 }, files = null;
 
@@ -88,13 +88,16 @@ class Content {
                 files = {
                     id: 1,
                     title: 1,
-                    stitle: 1
+                    sImg: 1,
+                    stitle: 1,
+                    updateDate: 1
                 }
             } else if (model === 'normal') {
                 files = {
                     id: 1,
                     title: 1,
                     sImg: 1,
+                    isTop: 1,
                     categories: 1,
                     commentNum: 1,
                     date: 1,
@@ -102,14 +105,14 @@ class Content {
                     discription: 1
                 }
             }
-            
-            const contents = await ContentModel.find(queryObj, files).sort(sortObj).skip(10 * (Number(current) - 1)).limit(Number(pageSize)).populate([{
+
+            const contents = await ContentModel.find(queryObj, files).sort(sortObj).skip(Number(pageSize) * (Number(current) - 1)).limit(Number(pageSize)).populate([{
                 path: 'author',
                 select: 'name -_id'
             },
             {
                 path: 'categories',
-                select: 'name _id'
+                select: 'name defaultUrl _id'
             }, {
                 path: 'tags',
                 select: 'name _id'
@@ -121,7 +124,8 @@ class Content {
                 pageInfo: {
                     totalItems,
                     current: Number(current) || 1,
-                    pageSize: Number(pageSize) || 10
+                    pageSize: Number(pageSize) || 10,
+                    searchkey: searchkey || ''
                 }
             })
         } catch (err) {
@@ -142,7 +146,8 @@ class Content {
     async getOneContent(req, res, next) {
         try {
             let targetId = req.query.id;
-            const content = await ContentModel.findOneAndUpdate({ _id: targetId }, { '$inc': { 'clickNum': 1 } }).populate([{
+            let updateNum = req.query.apiSource == 'server' ? 1 : 0;
+            const content = await ContentModel.findOneAndUpdate({ _id: targetId }, { '$inc': { 'clickNum': updateNum } }).populate([{
                 path: 'author',
                 select: 'name -_id'
             },
@@ -288,6 +293,8 @@ class Content {
                 })
             }
             await ContentModel.remove({ _id: req.query.ids });
+            // 删除关联留言
+            await MessageModel.remove({ 'contentId': { $in: req.query.ids } });
             res.send({
                 state: 'success'
             });
@@ -296,7 +303,7 @@ class Content {
             res.send({
                 state: 'error',
                 type: 'ERROR_IN_SAVE_DATA',
-                message: '删除数据失败:',
+                message: '删除数据失败:' + err,
             })
         }
     }

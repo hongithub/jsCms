@@ -41,20 +41,13 @@ const actions = {
         commit,
         state
     }, config) {
-        // if (config.path === state.item.path) {
-        //     return
-        // }
-
-        // console.log('---config---', config);
         const {
             data: {
                 doc, messages, randomArticles
             }
         } = await api.get('content/getContent', {
-                ...config,
-                markdown: 1
+                ...config
             })
-        // console.log('----data-111---', messages);
         if (doc) {
             commit('receiveArticleItem', {
                 doc,
@@ -76,7 +69,6 @@ const actions = {
                 model: 'simple',
                 cache: true
             })
-        // console.log('----getSimpleListByParams---', data);
         if (data.docs && data.state === 'success') {
             commit('receiveHotList', data)
         }
@@ -92,7 +84,6 @@ const actions = {
                 model: 'simple',
                 cache: true
             })
-        // console.log('----getRecentContentList---', data);
         if (data.docs && data.state === 'success') {
             commit('receiveRecentList', data)
         }
@@ -136,8 +127,13 @@ const mutations = {
 }
 
 const getters = {
-    ['getArticleList'](state) {
-        return state.lists
+    getArticleList: (state, getters) => (path) => {
+        if (path === state.lists.path) {
+            return state.lists
+        } else return {
+            data: {},
+            loading: true
+        }
     },
     ['getArticleItem'](state) {
         return state.item

@@ -264,9 +264,11 @@ const state = {
             formData: {
                 name: '',
                 type: '1',
+                height: '',
                 comments: '',
                 items: [],
-                state: true
+                state: true,
+                carousel: true
             }
         },
         itemFormState: {
@@ -528,9 +530,11 @@ const mutations = {
         state.ads.infoFormState.formData = Object.assign({
             name: '',
             type: '1',
+            height: '',
             comments: '',
             items: [],
-            state: true
+            state: true,
+            carousel: true
         }, formState.formData);
     },
     [types.ADS_ITEM_FORMSTATE](state, formState) {

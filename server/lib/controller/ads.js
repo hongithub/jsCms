@@ -40,7 +40,7 @@ class Ads {
                 pageSize = '1000'
             }
 
-            const Ads = await AdsModel.find(queryObj).sort({ date: -1 }).skip(10 * (Number(current) - 1)).limit(Number(pageSize)).populate([{
+            const Ads = await AdsModel.find(queryObj).sort({ date: -1 }).skip(Number(pageSize) * (Number(current) - 1)).limit(Number(pageSize)).populate([{
                 path: 'items'
             }]).exec();
             const totalItems = await AdsModel.count();
@@ -102,6 +102,8 @@ class Ads {
             const adObj = {
                 name: fields.name,
                 state: fields.state,
+                height: fields.height,
+                carousel: fields.carousel,
                 type: fields.type,
                 comments: fields.comments
             }
@@ -150,6 +152,8 @@ class Ads {
             const userObj = {
                 name: fields.name,
                 state: fields.state,
+                height: fields.height,
+                carousel: fields.carousel,
                 type: fields.type,
                 comments: fields.comments
             }

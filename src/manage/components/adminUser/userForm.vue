@@ -1,6 +1,6 @@
 <template>
     <div class="dr-adminUserForm">
-        <el-dialog size="small" title="填写用户信息" :visible.sync="dialogState.show" :close-on-click-modal="false">
+        <el-dialog width="35%" title="填写用户信息" :visible.sync="dialogState.show" :close-on-click-modal="false">
             <el-form :model="dialogState.formData" :rules="rules" ref="ruleForm" label-width="120px" class="demo-ruleForm">
                 <el-form-item label="用户名" prop="userName">
                     <el-input size="small" v-model="dialogState.formData.userName"></el-input>
@@ -20,28 +20,30 @@
                     </el-select>
                 </el-form-item>
                 <el-form-item label="电话" prop="phoneNum">
-                    <el-input size="small" v-model="dialogState.formData.phoneNum"></el-input>
+                    <el-input size="small" v-model.number="dialogState.formData.phoneNum"></el-input>
                 </el-form-item>
                 <el-form-item label="邮箱" prop="email">
                     <el-input size="small" v-model="dialogState.formData.email"></el-input>
                 </el-form-item>
                 <el-form-item label="有效" prop="enable">
-                    <el-switch on-text="是" off-text="否" v-model="dialogState.formData.enable"></el-switch>
+                    <el-switch active-text="是" inactive-text="否" v-model="dialogState.formData.enable"></el-switch>
                 </el-form-item>
                 <el-form-item label="备注" prop="comments">
                     <el-input size="small" type="textarea" v-model="dialogState.formData.comments"></el-input>
                 </el-form-item>
                 <el-form-item>
-                    <el-button type="primary" @click="submitForm('ruleForm')">{{dialogState.edit ? '更新' : '保存'}}</el-button>
-                    <el-button @click="resetForm('ruleForm')">重置</el-button>
+                    <el-button size="medium" type="primary" @click="submitForm('ruleForm')">{{dialogState.edit ? '更新' : '保存'}}</el-button>
+                    <el-button size="medium" @click="resetForm('ruleForm')">重置</el-button>
                 </el-form-item>
             </el-form>
         </el-dialog>
     </div>
 </template>
 <script>
+import crypto from "~server/lib/utils/crypto.js";
 import services from '../../store/services.js';
-const validatorUtil = require('../../../../utils/validatorUtil.js')
+const validatorUtil = require('../../../../utils/validatorUtil.js');
+
 export default {
     props: {
         dialogState: Object,
@@ -114,6 +116,8 @@ export default {
                     trigger: 'change'
                 }],
                 phoneNum: [{
+                    type: 'number',
+                    required: true,
                     message: '请输入手机号',
                     trigger: 'blur'
                 }, {
@@ -159,7 +163,9 @@ export default {
         submitForm(formName) {
             this.$refs[formName].validate((valid) => {
                 if (valid) {
-                    let params = this.dialogState.formData;
+                    let params = Object.assign({},this.dialogState.formData);
+                    params.password = crypto.MD5(params.password);
+                    params.confirmPassword = crypto.MD5(params.confirmPassword);
                     // 更新
                     if (this.dialogState.edit) {
                         services.updateAdminUser(params).then((result) => {
